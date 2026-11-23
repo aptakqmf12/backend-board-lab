@@ -1,6 +1,8 @@
 package com.example.backend.post;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,5 +24,25 @@ public class PostService {
     public Post getPost(Long id) {
         return postRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("글이 없습니다. id=" + id));
+    }
+
+    // 글 목록. Pageable에 페이지 번호, 크기, 정렬이 들어 있다.
+    public Page<Post> getPosts(Pageable pageable) {
+        return postRepository.findAll(pageable);
+    }
+
+    // 글 수정. save()를 부르지 않아도, 트랜잭션이 끝날 때 바뀐 값이 자동으로 UPDATE된다(변경 감지).
+    @Transactional
+    public Post update(Long id, String title, String content) {
+        Post post = getPost(id);
+        post.update(title, content);
+        return post;
+    }
+
+    // 글 삭제
+    @Transactional
+    public void delete(Long id) {
+        Post post = getPost(id);
+        postRepository.delete(post);
     }
 }

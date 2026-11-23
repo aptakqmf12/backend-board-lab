@@ -42,6 +42,16 @@ public class Post {
         this.content = content;
     }
 
+    // 수정 요청에 값이 있는 항목만 바꾼다. (PATCH는 일부만 고치는 요청)
+    public void update(String title, String content) {
+        if (title != null) {
+            this.title = title;
+        }
+        if (content != null) {
+            this.content = content;
+        }
+    }
+
     // INSERT 직전에 자동 실행: 작성·수정 시각을 채운다.
     @PrePersist
     void onCreate() {

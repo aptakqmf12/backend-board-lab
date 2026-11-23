@@ -2,8 +2,14 @@ package com.example.backend.post;
 
 import java.net.URI;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PagedModel;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -32,5 +38,25 @@ public class PostController {
     @GetMapping("/{id}")
     public Post get(@PathVariable Long id) {
         return postService.getPost(id);
+    }
+
+    // GET /api/posts?page=0&size=20 : 글 목록 (최신 글 먼저)
+    // Page를 그대로 돌려주지 않고 PagedModel로 감싸 content와 page 정보만 응답한다.
+    @GetMapping
+    public PagedModel<Post> list(@PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        return new PagedModel<>(postService.getPosts(pageable));
+    }
+
+    // PATCH /api/posts/{id} : 글 수정 (보낸 항목만 바뀜)
+    @PatchMapping("/{id}")
+    public Post update(@PathVariable Long id, @RequestBody PostUpdateRequest request) {
+        return postService.update(id, request.title(), request.content());
+    }
+
+    // DELETE /api/posts/{id} : 글 삭제. 돌려줄 내용이 없어서 204 No Content
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        postService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }
