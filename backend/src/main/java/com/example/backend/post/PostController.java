@@ -28,29 +28,29 @@ public class PostController {
     // @RequestBody: 요청 본문 JSON을 PostCreateRequest로 바꿔 받는다.
     // 응답은 201 Created + Location 헤더(새 글 주소) + 저장된 글
     @PostMapping
-    public ResponseEntity<Post> create(@RequestBody PostCreateRequest request) {
+    public ResponseEntity<PostResponse> create(@RequestBody PostCreateRequest request) {
         Post post = postService.create(request.title(), request.content());
-        return ResponseEntity.created(URI.create("/api/posts/" + post.getId())).body(post);
+        return ResponseEntity.created(URI.create("/api/posts/" + post.getId())).body(PostResponse.from(post));
     }
 
     // GET /api/posts/{id} : 글 한 건 조회
     // @PathVariable: 주소의 {id} 부분을 Long으로 받는다.
     @GetMapping("/{id}")
-    public Post get(@PathVariable Long id) {
-        return postService.getPost(id);
+    public PostResponse get(@PathVariable Long id) {
+        return PostResponse.from(postService.getPost(id));
     }
 
     // GET /api/posts?page=0&size=20 : 글 목록 (최신 글 먼저)
     // Page를 그대로 돌려주지 않고 PagedModel로 감싸 content와 page 정보만 응답한다.
     @GetMapping
-    public PagedModel<Post> list(@PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
-        return new PagedModel<>(postService.getPosts(pageable));
+    public PagedModel<PostResponse> list(@PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+        return new PagedModel<>(postService.getPosts(pageable).map(PostResponse::from));
     }
 
     // PATCH /api/posts/{id} : 글 수정 (보낸 항목만 바뀜)
     @PatchMapping("/{id}")
-    public Post update(@PathVariable Long id, @RequestBody PostUpdateRequest request) {
-        return postService.update(id, request.title(), request.content());
+    public PostResponse update(@PathVariable Long id, @RequestBody PostUpdateRequest request) {
+        return PostResponse.from(postService.update(id, request.title(), request.content()));
     }
 
     // DELETE /api/posts/{id} : 글 삭제. 돌려줄 내용이 없어서 204 No Content
