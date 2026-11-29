@@ -8,7 +8,7 @@
 | 단계 | 내용 | 상태 |
 | --- | --- | --- |
 | 0 | 개발 환경 준비 (JDK 17, Docker, 레포 구조) | 완료 |
-| 1 | Spring Boot 게시판 CRUD API (H2) | 진행 중 |
+| 1 | Spring Boot 게시판 CRUD API (H2) | 완료 |
 | 2 | MySQL 연결, 회원가입·로그인 (Spring Security, 세션) | |
 | 3 | Next.js 화면 연결 (CORS, 쿠키, CSRF) | |
 | 4 | 리눅스 컨테이너에 Java 직접 설치해 실행 | |
