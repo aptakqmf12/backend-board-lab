@@ -11,12 +11,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 // 서버 전체를 띄우고 실제 HTTP 요청처럼 API를 검사한다. DB는 H2를 그대로 쓴다.
 @SpringBootTest
+@ActiveProfiles("test")
 class PostApiTest {
 
     @Autowired
