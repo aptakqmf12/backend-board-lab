@@ -1,6 +1,8 @@
 package com.example.backend.post;
 
 import java.net.URI;
+
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -28,7 +30,7 @@ public class PostController {
     // @RequestBody: 요청 본문 JSON을 PostCreateRequest로 바꿔 받는다.
     // 응답은 201 Created + Location 헤더(새 글 주소) + 저장된 글
     @PostMapping
-    public ResponseEntity<PostResponse> create(@RequestBody PostCreateRequest request) {
+    public ResponseEntity<PostResponse> create(@Valid @RequestBody PostCreateRequest request) {
         Post post = postService.create(request.title(), request.content());
         return ResponseEntity.created(URI.create("/api/posts/" + post.getId())).body(PostResponse.from(post));
     }
@@ -49,7 +51,7 @@ public class PostController {
 
     // PATCH /api/posts/{id} : 글 수정 (보낸 항목만 바뀜)
     @PatchMapping("/{id}")
-    public PostResponse update(@PathVariable Long id, @RequestBody PostUpdateRequest request) {
+    public PostResponse update( @PathVariable Long id, @Valid @RequestBody PostUpdateRequest request) {
         return PostResponse.from(postService.update(id, request.title(), request.content()));
     }
 

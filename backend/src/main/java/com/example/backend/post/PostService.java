@@ -23,7 +23,7 @@ public class PostService {
     // 글 한 건 조회. 없으면 예외를 던진다. (지금은 500, 1단계 6번에서 404로 바꿀 예정)
     public Post getPost(Long id) {
         return postRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("글이 없습니다. id=" + id));
+                .orElseThrow(() -> new PostNotFoundException(id));
     }
 
     // 글 목록. Pageable에 페이지 번호, 크기, 정렬이 들어 있다.
