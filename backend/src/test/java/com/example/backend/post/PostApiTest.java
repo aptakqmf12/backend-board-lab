@@ -15,6 +15,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import org.springframework.security.test.context.support.WithMockUser;
 
 // 서버 전체를 띄우고 실제 HTTP 요청처럼 API를 검사한다. DB는 H2를 그대로 쓴다.
 @SpringBootTest
@@ -28,10 +30,14 @@ class PostApiTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
+        // 테스트에도 spring security 추가
+        mockMvc = MockMvcBuilders.webAppContextSetup(context)
+                .apply(springSecurity())
+                .build();
     }
 
     @Test
+    @WithMockUser
     @DisplayName("글을 작성한 뒤 조회하면 같은 제목이 나온다")
     void createThenGet() throws Exception {
         String location = mockMvc.perform(post("/api/posts")
@@ -48,12 +54,22 @@ class PostApiTest {
 
     @Test
     @DisplayName("제목 없이 작성하면 400과 함께 title 에러가 온다")
+    @WithMockUser
     void createWithoutTitle() throws Exception {
         mockMvc.perform(post("/api/posts")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"content\":\"no title\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("title"));
+    }
+
+    @Test
+    @DisplayName("로그인하지 않고 글을 쓰면 401이 온다")
+    void createWithoutLogin() throws Exception {
+        mockMvc.perform(post("/api/posts")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"t\",\"content\":\"c\"}"))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
