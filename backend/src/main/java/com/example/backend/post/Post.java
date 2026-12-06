@@ -1,16 +1,12 @@
 package com.example.backend.post;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import com.example.backend.users.User;
 
 // 게시글 엔티티. 이 클래스가 DB의 post 테이블과 1:1로 연결된다.
 @Entity
@@ -35,6 +31,10 @@ public class Post {
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "author_id")
+    private User author;
 
     // 새 글을 만들 때 쓰는 생성자. id와 시각은 저장 시점에 채워진다.
     public Post(String title, String content) {
