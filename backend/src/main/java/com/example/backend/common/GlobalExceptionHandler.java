@@ -1,5 +1,6 @@
 package com.example.backend.common;
 
+import com.example.backend.auth.DuplicateEmailException;
 import com.example.backend.post.PostNotFoundException;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -27,5 +28,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleNotFound(PostNotFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(404, e.getMessage(), List.of()));
+    }
+
+    // 이메일 중복 → 409
+    @ExceptionHandler(DuplicateEmailException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateEmail(DuplicateEmailException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(409, e.getMessage(), List.of()));
     }
 }
