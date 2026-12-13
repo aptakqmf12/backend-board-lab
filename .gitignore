@@ -2,3 +2,6 @@
 .idea/
 *.iml
 .env
+
+# curl로 받은 세션 쿠키
+cookies*.txt
