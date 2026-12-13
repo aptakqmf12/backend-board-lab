@@ -1,0 +1,2 @@
+DELETE FROM post WHERE author_id IS NULL;
+ALTER TABLE post MODIFY author_id BIGINT NOT NULL;

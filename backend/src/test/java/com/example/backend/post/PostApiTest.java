@@ -5,6 +5,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.backend.users.User;
+import com.example.backend.users.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,16 +30,24 @@ class PostApiTest {
 
     private MockMvc mockMvc;
 
+    @Autowired
+    private UserRepository userRepository;
+
     @BeforeEach
     void setUp() {
         // 테스트에도 spring security 추가
         mockMvc = MockMvcBuilders.webAppContextSetup(context)
                 .apply(springSecurity())
                 .build();
+
+        if (!userRepository.existsByEmail("writer@test.com")) {
+            userRepository.save(new User("writer@test.com", "hashed", "작성자"));
+        }
     }
 
+
     @Test
-    @WithMockUser
+    @WithMockUser(username = "writer@test.com")
     @DisplayName("글을 작성한 뒤 조회하면 같은 제목이 나온다")
     void createThenGet() throws Exception {
         String location = mockMvc.perform(post("/api/posts")
@@ -54,7 +64,7 @@ class PostApiTest {
 
     @Test
     @DisplayName("제목 없이 작성하면 400과 함께 title 에러가 온다")
-    @WithMockUser
+    @WithMockUser(username = "writer@test.com")
     void createWithoutTitle() throws Exception {
         mockMvc.perform(post("/api/posts")
                         .contentType(MediaType.APPLICATION_JSON)

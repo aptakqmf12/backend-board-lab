@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
+
+import com.example.backend.users.User;
+import com.example.backend.users.UserRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,6 +21,9 @@ class PostServiceTest {
 
     @Mock
     private PostRepository postRepository;
+
+    @Mock
+    private UserRepository userRepository;
 
     @InjectMocks
     private PostService postService;
@@ -36,12 +42,14 @@ class PostServiceTest {
     @Test
     @DisplayName("수정할 때 제목만 보내면 제목만 바뀌고 내용은 그대로다")
     void update_onlyTitle() {
+        User author = new User("a@test.com", "hashed", "에이");
+
         // given: 1번 글이 있다고 가정
-        Post post = new Post("old title", "old content");
+        Post post = new Post("old title", "old content", author);
         when(postRepository.findById(1L)).thenReturn(Optional.of(post));
 
         // when: 제목만 보내고 내용은 null
-        Post updated = postService.update(1L, "new title", null);
+        Post updated = postService.update(1L, "new title", null, "a@test.com");
 
         // then
         assertThat(updated.getTitle()).isEqualTo("new title");

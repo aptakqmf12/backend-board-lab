@@ -9,6 +9,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PagedModel;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -30,8 +31,8 @@ public class PostController {
     // @RequestBody: 요청 본문 JSON을 PostCreateRequest로 바꿔 받는다.
     // 응답은 201 Created + Location 헤더(새 글 주소) + 저장된 글
     @PostMapping
-    public ResponseEntity<PostResponse> create(@Valid @RequestBody PostCreateRequest request) {
-        Post post = postService.create(request.title(), request.content());
+    public ResponseEntity<PostResponse> create(@Valid @RequestBody PostCreateRequest request,  Authentication authentication) {
+        Post post = postService.create(request.title(), request.content(),  authentication.getName());
         return ResponseEntity.created(URI.create("/api/posts/" + post.getId())).body(PostResponse.from(post));
     }
 
@@ -51,14 +52,16 @@ public class PostController {
 
     // PATCH /api/posts/{id} : 글 수정 (보낸 항목만 바뀜)
     @PatchMapping("/{id}")
-    public PostResponse update( @PathVariable Long id, @Valid @RequestBody PostUpdateRequest request) {
-        return PostResponse.from(postService.update(id, request.title(), request.content()));
+    public PostResponse update( @PathVariable Long id, @Valid @RequestBody PostUpdateRequest request,  Authentication authentication) {
+        return PostResponse.from(postService.update(id, request.title(), request.content(), authentication.getName() ));
     }
 
     // DELETE /api/posts/{id} : 글 삭제. 돌려줄 내용이 없어서 204 No Content
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        postService.delete(id);
+    public ResponseEntity<Void> delete(@PathVariable Long id,  Authentication authentication) {
+        postService.delete(id,  authentication.getName());
         return ResponseEntity.noContent().build();
     }
+
+
 }

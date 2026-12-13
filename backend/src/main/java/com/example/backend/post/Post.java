@@ -37,9 +37,10 @@ public class Post {
     private User author;
 
     // 새 글을 만들 때 쓰는 생성자. id와 시각은 저장 시점에 채워진다.
-    public Post(String title, String content) {
+    public Post(String title, String content, User author) {
         this.title = title;
         this.content = content;
+        this.author = author;
     }
 
     // 수정 요청에 값이 있는 항목만 바꾼다. (PATCH는 일부만 고치는 요청)
@@ -63,5 +64,10 @@ public class Post {
     @PreUpdate
     void onUpdate() {
         this.updatedAt = LocalDateTime.now();
+    }
+
+    // 작성자인지 확인한다. String은 ==가 아니라 equals로 비교한다.
+    public boolean isWrittenBy(String email) {
+        return author.getEmail().equals(email);
     }
 }

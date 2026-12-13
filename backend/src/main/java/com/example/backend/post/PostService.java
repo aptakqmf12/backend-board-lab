@@ -1,10 +1,13 @@
 package com.example.backend.post;
-
+import com.example.backend.users.User;
+import com.example.backend.users.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+
 
 // 게시글 비즈니스 로직. Controller와 Repository 사이에서 규칙과 트랜잭션을 맡는다.
 @Service // Spring이 이 클래스의 객체를 하나 만들어 관리한다(빈 등록).
@@ -13,14 +16,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class PostService {
 
     private final PostRepository postRepository;
+    private final UserRepository userRepository;
 
     // 글 저장. 쓰기 작업이라 readOnly가 아닌 트랜잭션을 쓴다.
     @Transactional
-    public Post create(String title, String content) {
-        return postRepository.save(new Post(title, content));
+    public Post create(String title, String content, String email) {
+        User author = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalStateException("로그인한 사용자가 없습니다. email=" + email));
+        return postRepository.save(new Post(title, content, author));
     }
 
-    // 글 한 건 조회. 없으면 예외를 던진다. (지금은 500, 1단계 6번에서 404로 바꿀 예정)
+    // 글 한 건 조회. 없으면 예외를 던진다. (없으면 예외를 던진다. 공통 에러 처리기가 404로 바꾼다.)
     public Post getPost(Long id) {
         return postRepository.findById(id)
                 .orElseThrow(() -> new PostNotFoundException(id));
@@ -33,16 +39,29 @@ public class PostService {
 
     // 글 수정. save()를 부르지 않아도, 트랜잭션이 끝날 때 바뀐 값이 자동으로 UPDATE된다(변경 감지).
     @Transactional
-    public Post update(Long id, String title, String content) {
+    public Post update(Long id, String title, String content, String email) {
         Post post = getPost(id);
+        checkAuthor(post, email);
         post.update(title, content);
         return post;
     }
 
     // 글 삭제
     @Transactional
-    public void delete(Long id) {
+    public void delete(Long id, String email) {
         Post post = getPost(id);
+        checkAuthor(post, email);
         postRepository.delete(post);
     }
+
+
+    private void checkAuthor(Post post, String email) {
+        if (!post.isWrittenBy(email)) {
+            throw new PostForbiddenException(post.getId());
+        }
+    }
+
+
+
+
 }

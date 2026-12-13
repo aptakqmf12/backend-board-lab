@@ -1,6 +1,7 @@
 package com.example.backend.common;
 
 import com.example.backend.auth.DuplicateEmailException;
+import com.example.backend.post.PostForbiddenException;
 import com.example.backend.post.PostNotFoundException;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -45,4 +46,10 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse(401, "이메일 또는 비밀번호가 올바르지 않습니다.", List.of()));
     }
 
+    // 작성자가 아님 → 403
+    @ExceptionHandler(PostForbiddenException.class)
+    public ResponseEntity<ErrorResponse> handleForbidden(PostForbiddenException e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ErrorResponse(403, e.getMessage(), List.of()));
+    }
 }
